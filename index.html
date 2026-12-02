@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juego del Impostor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    input[type="text"].hint-input {
+      flex: 0.7;
+      min-width: 150px;
+    }
+
+    input[type="number"] {
+      width: 90px;
+      text-align: center;
+    }
+
+    select {
+      width: 100%;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    button.success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+    }
+
+    .chip-clue {
+      font-size: 0.78rem;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .chip button {
+      background: transparent;
+      color: var(--muted);
+      padding: 0 2px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .chip button:hover {
+      color: #fca5a5;
+      transform: none;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-row span {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    /* VIEWPORT DE CATEGORÍAS */
+    .categories-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    .categories-header label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .new-deck-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .new-deck-row input[type="text"] {
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+
+    .categories-viewport {
+      max-height: 250px;
+      overflow-y: auto;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .categories-viewport::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .categories-viewport::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .categories-viewport::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
+    .category-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .category-item.selected {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .category-item.editing {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .category-check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .category-check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .category-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .category-count-badge {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .gear-btn {
+      background: #334155;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gear-btn:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .gear-btn.active {
+      background: var(--warning);
+      color: #1c1917;
+    }
+
+    .category-editor-panel {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .category-editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .category-editor-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #fcd34d;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      min-height: 1.2em;
+    }
+
+    .status-msg.error {
+      color: #fca5a5;
+    }
+
+    .status-msg.ok {
+      color: #86efac;
+    }
+
+    .status-msg.warn {
+      color: #fcd34d;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .reveal-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 14px 0;
+    }
+
+    .turn-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .player-turn-name {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .secret-panel {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 1px dashed var(--border);
+    }
+
+    .role-impostor {
+      color: #f87171;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .role-crew {
+      color: #4ade80;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .category-public-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .word-box {
+      margin-top: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .clue-box {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .round-summary {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+    }
+
+    .starter-banner {
+      margin: 12px 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .starter-banner span {
+      color: var(--accent);
+      font-size: 1.15rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: #334155;
+      color: var(--text);
+    }
+
+    .save-indicator {
+      font-size: 0.78rem;
+      color: #86efac;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🕵️ Juego del Impostor</h1>
+      <p>Configura jugadores, crea mazos, juega con temática sorpresa y guarda todo automáticamente.</p>
+    </header>
+
+    <!-- CONFIGURACIÓN -->
+    <section id="setup-section">
+      <!-- 1. PARTICIPANTES -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Participantes (<span id="player-count">0</span>)</span>
+          <div class="row">
+            <button type="button" class="secondary" id="load-demo-btn">Cargar ejemplo</button>
+            <button type="button" class="danger" id="clear-players-btn">Borrar todos</button>
+          </div>
+        </div>
+
+        <form class="row" id="add-player-form">
+          <input
+            type="text"
+            id="player-name-input"
+            placeholder="Nombre o varios separados por comas (ej. Ana, Luis, Marta)"
+            maxlength="200"
+            autocomplete="off"
+          />
+          <button type="submit">Añadir</button>
+        </form>
+
+        <div class="chips-list" id="players-list"></div>
+        <div id="setup-error" class="status-msg error"></div>
+      </div>
+
+      <!-- 2. REGLAS Y CATEGORÍAS -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Reglas de la partida</span>
+          <div class="row">
+            <span class="save-indicator" id="save-indicator">💾 Guardado automático</span>
+            <span class="pill" id="deck-progress-pill">Mazo listo</span>
+          </div>
+        </div>
+
+        <div class="config-grid">
+          <div class="field">
+            <label for="impostor-count-input">Número de impostores</label>
+            <div class="row">
+              <input type="number" id="impostor-count-input" min="1" value="1" />
+              <span class="hint" id="impostor-hint" style="margin-top: 0;">Mínimo 1, máximo N - 1.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="mystery-mode-select">Modo de temática</label>
+            <select id="mystery-mode-select">
+              <option value="mixed">Mezcla libre (todas las marcadas)</option>
+              <option value="secret_single">🎲 Temática sorpresa secreta (1 al azar)</option>
+              <option value="public_single">📢 Temática sorpresa visible para todos</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row" for="impostor-hint-checkbox">
+          <input type="checkbox" id="impostor-hint-checkbox" />
+          <span>Mostrar palabra pista al impostor</span>
+        </label>
+
+        <label class="checkbox-row" for="random-starter-checkbox">
+          <input type="checkbox" id="random-starter-checkbox" />
+          <span>Seleccionar aleatoriamente quién empieza</span>
+        </label>
+
+        <!-- VIEWPORT DE CATEGORÍAS -->
+        <div class="categories-header">
+          <label>Categorías activas (<span id="selected-categories-count">0</span> seleccionadas)</label>
+          <div class="row">
+            <button type="button" class="secondary small" id="select-all-cats-btn">Todas</button>
+            <button type="button" class="secondary small" id="clear-cats-btn">Ninguna</button>
+            <button type="button" class="secondary small" id="reset-used-words-btn" title="Permite que vuelvan a salir palabras ya jugadas">Reiniciar usadas</button>
+          </div>
+        </div>
+
+        <form class="new-deck-row" id="create-category-form">
+          <input
+            type="text"
+            id="new-category-name-input"
+            placeholder="Crear nuevo mazo personalizado (ej. Películas 90s, Videojuegos...)"
+            maxlength="50"
+            autocomplete="off"
+          />
+          <button type="submit" class="secondary small">+ Nuevo mazo</button>
+        </form>
+
+        <div class="categories-viewport" id="categories-viewport"></div>
+
+        <!-- PANEL DE CONFIGURACIÓN DE CATEGORÍA (SE ABRE CON ⚙️) -->
+        <div class="category-editor-panel hidden" id="category-editor-panel">
+          <div class="category-editor-header">
+            <span class="category-editor-title" id="editor-category-title">Editando categoría</span>
+            <div class="row">
+              <button type="button" class="secondary small hidden" id="restore-default-cat-btn">Restaurar originales</button>
+              <button type="button" class="danger small hidden" id="delete-custom-cat-btn">Eliminar mazo</button>
+              <button type="button" class="danger small" id="clear-cat-words-btn">Vaciar lista</button>
+              <button type="button" class="secondary small" id="close-editor-btn">Cerrar ✕</button>
+            </div>
+          </div>
+
+          <form class="row" id="add-words-form">
+            <input
+              type="text"
+              id="words-input"
+              placeholder="Palabra, varias por coma o [Objeto, pista], [Objeto, pista]"
+              autocomplete="off"
+            />
+            <button type="button" class="secondary" id="paste-clipboard-btn" title="Pegar e importar lista desde el portapapeles">
+              📋 Pegar
+            </button>
+            <input
+              type="text"
+              id="word-clue-input"
+              class="hint-input"
+              placeholder="Pista al lado (opcional)"
+              maxlength="80"
+              autocomplete="off"
+            />
+            <button type="submit">Agregar</button>
+          </form>
+
+          <div id="clipboard-status" class="status-msg" style="margin-top: 6px;"></div>
+          <div class="chips-list" id="editor-words-list"></div>
+
+          <p class="hint">
+            Ejemplos: <code>[Brújula, Norte], [Linterna, Pilas]</code> o palabras separadas por coma con una pista al lado.<br />
+            Prompt sugerido: <em>Genera una lista en texto plano de 30 [TEMA] populares. La respuesta debe contener únicamente la lista, sin saludos, introducciones ni texto adicional. Cada elemento debe incluir una pista (hint) de una sola palabra relacionada con el elemento, y toda la lista debe seguir estrictamente este formato separado por comas: [Elemento, Pista], [Elemento, Pista], [Elemento, Pista]</em>
+          </p>
+        </div>
+
+        <div id="deck-notice" class="status-msg warn"></div>
+
+        <div class="row" style="margin-top: 16px; justify-content: space-between;">
+          <button type="button" class="success" id="start-game-btn">Iniciar partida</button>
+          <button type="button" class="danger small" id="factory-reset-btn" title="Borra los datos guardados en el navegador y restaura valores iniciales">
+            Restaurar datos de fábrica
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. IMPORTAR / EXPORTAR JSON -->
+      <div class="card">
+        <div class="card-title">3. Importar / Exportar JSON</div>
+        <p class="hint" style="margin-top: 0;">
+          Respalda o comparte tus jugadores, mazos personalizados y reglas completas en formato JSON.
+        </p>
+
+        <div class="row" style="margin-top: 12px;">
+          <button type="button" class="secondary" id="export-json-btn">Exportar a cuadro</button>
+          <button type="button" class="secondary" id="download-json-btn">Descargar .json</button>
+          <label class="secondary" style="padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 0.92rem; font-weight: 700;">
+            Subir archivo .json
+            <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="import-text-btn">Importar desde cuadro</button>
+        </div>
+
+        <textarea
+          id="json-io-area"
+          placeholder='{"players":["Ana","Bruno","Carla","Diego"],"selectedCategories":["lugares","comida"],"impostors":1,"impostorHint":true,"randomStarter":true,"mysteryMode":"mixed"}'
+        ></textarea>
+        <div id="json-status" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- PARTIDA -->
+    <section id="game-section" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Ronda en curso</span>
+          <span class="pill" id="game-meta-pill"></span>
+        </div>
+
+        <div class="reveal-box">
+          <div class="turn-badge" id="turn-progress">Jugador 1 de N</div>
+          <div class="player-turn-name" id="current-player-name">-</div>
+          <p class="hint" style="margin-top: 0;">Pasa el dispositivo a esta persona y pulsa para ver su rol.</p>
+
+          <div class="row" style="justify-content: center; margin-top: 16px;">
+            <button type="button" id="toggle-secret-btn">Mostrar mi rol y palabra</button>
+            <button type="button" class="secondary" id="next-player-btn" disabled>Siguiente jugador</button>
+          </div>
+
+          <div class="secret-panel hidden" id="secret-panel">
+            <div id="role-display"></div>
+            <div class="category-public-badge hidden" id="public-category-display"></div>
+            <div class="word-box" id="word-display"></div>
+            <div class="clue-box hidden" id="clue-display"></div>
+          </div>
+        </div>
+
+        <div id="round-ready-box" class="round-summary hidden">
+          <strong>¡Todos han visto su rol!</strong>
+          <div id="starter-player-banner" class="starter-banner hidden">
+            🎲 Empieza la ronda: <span id="starter-player-name"></span>
+          </div>
+          <p class="hint" style="margin-top: 4px;">
+            Empieza el debate haciendo preguntas sobre la palabra sin decirla directamente.
+          </p>
+          <div class="row" style="margin-top: 12px;">
+            <button type="button" class="success" id="new-round-btn">Nueva ronda (misma config)</button>
+            <button type="button" class="secondary" id="back-to-setup-btn">Cambiar jugadores / config</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 14px;" id="abort-row">
+          <button type="button" class="danger" id="abort-game-btn">Cancelar ronda</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "juego_impostor_state_v1";
+
+    const DEFAULT_CATEGORIES = {
+      lugares: {
+        label: "Lugares",
+        isDefault: true,
+        items: [
+          { word: "Aeropuerto", hint: "Equipaje" },
+          { word: "Biblioteca", hint: "Silencio" },
+          { word: "Hospital", hint: "Guardia" },
+          { word: "Museo", hint: "Galería" },
+          { word: "Playa", hint: "Marea" },
+          { word: "Subterráneo", hint: "Andén" },
+          { word: "Volcán", hint: "Cráter" },
+          { word: "Estadio", hint: "Tribuna" },
+          { word: "Cine", hint: "Butaca" },
+          { word: "Supermercado", hint: "Góndola" },
+          { word: "Gimnasio", hint: "Mancuerna" },
+          { word: "Farmacia", hint: "Receta" },
+          { word: "Zoológico", hint: "Recinto" },
+          { word: "Acuario", hint: "Estanque" },
+          { word: "Casino", hint: "Ruleta" },
+          { word: "Circo", hint: "Carpa" },
+          { word: "Desierto", hint: "Duna" },
+          { word: "Selva", hint: "Follaje" },
+          { word: "Castillo", hint: "Muralla" },
+          { word: "Faro", hint: "Costa" },
+          { word: "Puerto", hint: "Muelle" },
+          { word: "Iglesia", hint: "Campanario" },
+          { word: "Cementerio", hint: "Lápida" },
+          { word: "Universidad", hint: "Aula" },
+          { word: "Laboratorio", hint: "Probeta" },
+          { word: "Comisaría", hint: "Calabozo" },
+          { word: "Banco", hint: "Bóveda" },
+          { word: "Hotel", hint: "Recepción" },
+          { word: "Camping", hint: "Fogata" },
+          { word: "Observatorio", hint: "Cúpula" }
+        ]
+      },
+      comida: {
+        label: "Comida",
+        isDefault: true,
+        items: [
+          { word: "Pizza", hint: "Horno" },
+          { word: "Empanada", hint: "Repulgue" },
+          { word: "Sushi", hint: "Alga" },
+          { word: "Tacos", hint: "Tortilla" },
+          { word: "Helado", hint: "Cucurucho" },
+          { word: "Croissant", hint: "Hojaldre" },
+          { word: "Paella", hint: "Azafrán" },
+          { word: "Ceviche", hint: "Cítrico" },
+          { word: "Hamburguesa", hint: "Medallón" },
+          { word: "Asado", hint: "Parrilla" },
+          { word: "Milanesa", hint: "Pan rallado" },
+          { word: "Lasaña", hint: "Capas" },
+          { word: "Ramen", hint: "Caldo" },
+          { word: "Choripán", hint: "Chimichurri" },
+          { word: "Flan", hint: "Caramelo" },
+          { word: "Tiramisú", hint: "Mascarpone" },
+          { word: "Churros", hint: "Fritura" },
+          { word: "Donas", hint: "Glaseado" },
+          { word: "Waffles", hint: "Rejilla" },
+          { word: "Panqueques", hint: "Sartén" },
+          { word: "Guacamole", hint: "Palta" },
+          { word: "Hummus", hint: "Garbanzo" },
+          { word: "Fondue", hint: "Derretido" },
+          { word: "Ravioles", hint: "Relleno" },
+          { word: "Ñoquis", hint: "Papa" },
+          { word: "Tortilla española", hint: "Huevo" },
+          { word: "Gazpacho", hint: "Tomate" },
+          { word: "Croquetas", hint: "Bechamel" },
+          { word: "Brownie", hint: "Cacao" },
+          { word: "Alfajor", hint: "Tapas" }
+        ]
+      },
+      objetos: {
+        label: "Objetos cotidianos",
+        isDefault: true,
+        items: [
+          { word: "Brújula", hint: "Norte" },
+          { word: "Linterna", hint: "Pilas" },
+          { word: "Paraguas", hint: "Lluvia" },
+          { word: "Reloj de arena", hint: "Granos" },
+          { word: "Llave maestra", hint: "Cerradura" },
+          { word: "Espejo", hint: "Reflejo" },
+          { word: "Mochila", hint: "Correas" },
+          { word: "Telescopio", hint: "Lente" },
+          { word: "Tijeras", hint: "Filo" },
+          { word: "Martillo", hint: "Clavo" },
+          { word: "Destornillador", hint: "Rosca" },
+          { word: "Candado", hint: "Combinación" },
+          { word: "Termo", hint: "Aislante" },
+          { word: "Almohada", hint: "Funda" },
+          { word: "Sartén", hint: "Mango" },
+          { word: "Licuadora", hint: "Cuchillas" },
+          { word: "Aspiradora", hint: "Polvo" },
+          { word: "Plancha", hint: "Vapor" },
+          { word: "Secador de pelo", hint: "Aire" },
+          { word: "Cepillo de dientes", hint: "Cerdas" },
+          { word: "Peine", hint: "Dientes" },
+          { word: "Billetera", hint: "Tarjetas" },
+          { word: "Anteojos", hint: "Cristales" },
+          { word: "Cargador", hint: "Enchufe" },
+          { word: "Auriculares", hint: "Sonido" },
+          { word: "Control remoto", hint: "Botones" },
+          { word: "Encendedor", hint: "Chispa" },
+          { word: "Veladora", hint: "Mecha" },
+          { word: "Balde", hint: "Asa" },
+          { word: "Escoba", hint: "Palo" }
+        ]
+      },
+      profesiones: {
+        label: "Profesiones",
+        isDefault: true,
+        items: [
+          { word: "Arquitecto", hint: "Plano" },
+          { word: "Bombero", hint: "Manguera" },
+          { word: "Chef", hint: "Fogón" },
+          { word: "Astronauta", hint: "Órbita" },
+          { word: "Periodista", hint: "Fuente" },
+          { word: "Veterinario", hint: "Clínica" },
+          { word: "Carpintero", hint: "Serrucho" },
+          { word: "Piloto", hint: "Cabina" },
+          { word: "Cirujano", hint: "Bisturí" },
+          { word: "Dentista", hint: "Muela" },
+          { word: "Abogado", hint: "Juicio" },
+          { word: "Juez", hint: "Martillo" },
+          { word: "Contador", hint: "Balance" },
+          { word: "Electricista", hint: "Cable" },
+          { word: "Plomero", hint: "Tubería" },
+          { word: "Mecánico", hint: "Motor" },
+          { word: "Peluquero", hint: "Tijera" },
+          { word: "Fotógrafo", hint: "Enfoque" },
+          { word: "Actor", hint: "Guion" },
+          { word: "Músico", hint: "Partitura" },
+          { word: "Pintor", hint: "Lienzo" },
+          { word: "Escritor", hint: "Capítulo" },
+          { word: "Traductor", hint: "Idioma" },
+          { word: "Bibliotecario", hint: "Catálogo" },
+          { word: "Arqueólogo", hint: "Excavación" },
+          { word: "Biólogo", hint: "Microscopio" },
+          { word: "Químico", hint: "Fórmula" },
+          { word: "Astrónomo", hint: "Galaxia" },
+          { word: "Panadero", hint: "Levadura" },
+          { word: "Sastre", hint: "Medida" }
+        ]
+      },
+      animales: {
+        label: "Animales",
+        isDefault: true,
+        items: [
+          { word: "Elefante", hint: "Colmillo" },
+          { word: "Jirafa", hint: "Cuello" },
+          { word: "Pingüino", hint: "Hielo" },
+          { word: "Canguro", hint: "Bolsa" },
+          { word: "Pulpo", hint: "Tentáculo" },
+          { word: "Camaleón", hint: "Camuflaje" },
+          { word: "Murciélago", hint: "Sonar" },
+          { word: "Delfín", hint: "Aleta" },
+          { word: "Tiburón", hint: "Mandíbula" },
+          { word: "Águila", hint: "Garra" },
+          { word: "Búho", hint: "Nocturno" },
+          { word: "Cocodrilo", hint: "Pantano" },
+          { word: "Tortuga", hint: "Caparazón" },
+          { word: "Erizo", hint: "Púas" },
+          { word: "Castor", hint: "Represa" },
+          { word: "Lobo", hint: "Manada" },
+          { word: "Zorro", hint: "Astucia" },
+          { word: "Oso polar", hint: "Ártico" },
+          { word: "Koala", hint: "Eucalipto" },
+          { word: "Panda", hint: "Bambú" },
+          { word: "Hipopótamo", hint: "Río" },
+          { word: "Rinoceronte", hint: "Cuerno" },
+          { word: "Cebra", hint: "Rayas" },
+          { word: "León", hint: "Melena" },
+          { word: "Guepardo", hint: "Velocidad" },
+          { word: "Flamenco", hint: "Plumaje" },
+          { word: "Colibrí", hint: "Néctar" },
+          { word: "Escorpión", hint: "Aguijón" },
+          { word: "Abeja", hint: "Panal" },
+          { word: "Ballena", hint: "Océano" }
+        ]
+      },
+      deportes: {
+        label: "Deportes",
+        isDefault: true,
+        items: [
+          { word: "Fútbol", hint: "Córner" },
+          { word: "Tenis", hint: "Raqueta" },
+          { word: "Básquetbol", hint: "Aro" },
+          { word: "Vóley", hint: "Red" },
+          { word: "Natación", hint: "Carril" },
+          { word: "Boxeo", hint: "Guantes" },
+          { word: "Golf", hint: "Hoyo" },
+          { word: "Béisbol", hint: "Bate" },
+          { word: "Rugby", hint: "Scrum" },
+          { word: "Hockey", hint: "Palo" },
+          { word: "Ciclismo", hint: "Pedal" },
+          { word: "Atletismo", hint: "Pista" },
+          { word: "Esgrima", hint: "Florete" },
+          { word: "Judo", hint: "Tatami" },
+          { word: "Karate", hint: "Cinturón" },
+          { word: "Surf", hint: "Ola" },
+          { word: "Esquí", hint: "Nieve" },
+          { word: "Snowboard", hint: "Tabla" },
+          { word: "Patinaje", hint: "Cuchilla" },
+          { word: "Remo", hint: "Bote" },
+          { word: "Vela", hint: "Mástil" },
+          { word: "Escalada", hint: "Arnés" },
+          { word: "Tiro con arco", hint: "Diana" },
+          { word: "Halterofilia", hint: "Barra" },
+          { word: "Gimnasia", hint: "Potro" },
+          { word: "Polo", hint: "Caballo" },
+          { word: "Críquet", hint: "Wicket" },
+          { word: "Bádminton", hint: "Volante" },
+          { word: "Ping pong", hint: "Paleta" },
+          { word: "Ajedrez", hint: "Jaque" }
+        ]
+      },
+      peliculas_series: {
+        label: "Películas y Series",
+        isDefault: true,
+        items: [
+          { word: "Titanic", hint: "Iceberg" },
+          { word: "Matrix", hint: "Píldora" },
+          { word: "Star Wars", hint: "Sable" },
+          { word: "Harry Potter", hint: "Varita" },
+          { word: "El Señor de los Anillos", hint: "Comarca" },
+          { word: "Jurassic Park", hint: "Fósil" },
+          { word: "Volver al Futuro", hint: "DeLorean" },
+          { word: "El Padrino", hint: "Familia" },
+          { word: "Toy Story", hint: "Juguetes" },
+          { word: "El Rey León", hint: "Sabana" },
+          { word: "Avatar", hint: "Pandora" },
+          { word: "Inception", hint: "Sueño" },
+          { word: "Interestelar", hint: "Agujero" },
+          { word: "Gladiador", hint: "Coliseo" },
+          { word: "Forrest Gump", hint: "Chocolates" },
+          { word: "Pulp Fiction", hint: "Maletín" },
+          { word: "Breaking Bad", hint: "Caravana" },
+          { word: "Stranger Things", hint: "Bicicleta" },
+          { word: "Game of Thrones", hint: "Trono" },
+          { word: "Friends", hint: "Cafetería" },
+          { word: "The Office", hint: "Papel" },
+          { word: "Los Simpson", hint: "Rosquilla" },
+          { word: "La Casa de Papel", hint: "Máscara" },
+          { word: "El Juego del Calamar", hint: "Muñeca" },
+          { word: "Black Mirror", hint: "Pantalla" },
+          { word: "The Walking Dead", hint: "Supervivencia" },
+          { word: "Lost", hint: "Isla" },
+          { word: "Sherlock", hint: "Lupa" },
+          { word: "Vikings", hint: "Drakkar" },
+          { word: "Dark", hint: "Cueva" }
+        ]
+      },
+      videojuegos: {
+        label: "Videojuegos",
+        isDefault: true,
+        items: [
+          { word: "Minecraft", hint: "Bloque" },
+          { word: "Super Mario", hint: "Tubería" },
+          { word: "Zelda", hint: "Trifuerza" },
+          { word: "Tetris", hint: "Línea" },
+          { word: "Pac-Man", hint: "Laberinto" },
+          { word: "GTA", hint: "Ciudad" },
+          { word: "Fortnite", hint: "Tormenta" },
+          { word: "League of Legends", hint: "Nexo" },
+          { word: "Counter-Strike", hint: "Bomba" },
+          { word: "Pokémon", hint: "Medalla" },
+          { word: "Sonic", hint: "Anillo" },
+          { word: "Resident Evil", hint: "Mansión" },
+          { word: "Silent Hill", hint: "Niebla" },
+          { word: "God of War", hint: "Hacha" },
+          { word: "The Last of Us", hint: "Hongo" },
+          { word: "Red Dead Redemption", hint: "Vaquero" },
+          { word: "Skyrim", hint: "Dragón" },
+          { word: "Dark Souls", hint: "Hoguera" },
+          { word: "Portal", hint: "Torreta" },
+          { word: "Half-Life", hint: "Palanca" },
+          { word: "Doom", hint: "Marte" },
+          { word: "Street Fighter", hint: "Combo" },
+          { word: "Mortal Kombat", hint: "Torneo" },
+          { word: "Among Us", hint: "Sabotaje" },
+          { word: "FIFA", hint: "Cancha" },
+          { word: "The Sims", hint: "Rombo" },
+          { word: "Age of Empires", hint: "Aldeano" },
+          { word: "Crash Bandicoot", hint: "Manzana" },
+          { word: "Metal Gear", hint: "Sigilo" },
+          { word: "Overwatch", hint: "Carga" }
+        ]
+      },
+      paises_ciudades: {
+        label: "Países y Ciudades",
+        isDefault: true,
+        items: [
+          { word: "Japón", hint: "Archipiélago" },
+          { word: "Egipto", hint: "Faraón" },
+          { word: "Brasil", hint: "Carnaval" },
+          { word: "Argentina", hint: "Tango" },
+          { word: "Italia", hint: "Bota" },
+          { word: "Francia", hint: "Torre" },
+          { word: "España", hint: "Flamenco" },
+          { word: "México", hint: "Mariachi" },
+          { word: "Australia", hint: "Outback" },
+          { word: "Canadá", hint: "Arce" },
+          { word: "India", hint: "Monzón" },
+          { word: "China", hint: "Muralla" },
+          { word: "Rusia", hint: "Siberia" },
+          { word: "Grecia", hint: "Acrópolis" },
+          { word: "Perú", hint: "Andes" },
+          { word: "Islandia", hint: "Géiser" },
+          { word: "Nueva York", hint: "Rascacielos" },
+          { word: "Londres", hint: "Támesis" },
+          { word: "París", hint: "Sena" },
+          { word: "Roma", hint: "Foro" },
+          { word: "Tokio", hint: "Neón" },
+          { word: "Venecia", hint: "Góndola" },
+          { word: "Dubái", hint: "Emirato" },
+          { word: "Estambul", hint: "Bósforo" },
+          { word: "Río de Janeiro", hint: "Bahía" },
+          { word: "Buenos Aires", hint: "Obelisco" },
+          { word: "Madrid", hint: "Retiro" },
+          { word: "Ámsterdam", hint: "Canal" },
+          { word: "El Cairo", hint: "Nilo" },
+          { word: "Sídney", hint: "Ópera" }
+        ]
+      },
+      instrumentos_musica: {
+        label: "Música e Instrumentos",
+        isDefault: true,
+        items: [
+          { word: "Guitarra", hint: "Cuerdas" },
+          { word: "Piano", hint: "Teclas" },
+          { word: "Batería", hint: "Baquetas" },
+          { word: "Violín", hint: "Arco" },
+          { word: "Saxofón", hint: "Boquilla" },
+          { word: "Trompeta", hint: "Pistones" },
+          { word: "Flauta", hint: "Soplo" },
+          { word: "Arpa", hint: "Pedales" },
+          { word: "Acordeón", hint: "Fuelle" },
+          { word: "Armónica", hint: "Bolsillo" },
+          { word: "Bajo eléctrico", hint: "Grave" },
+          { word: "Ukelele", hint: "Hawái" },
+          { word: "Xilófono", hint: "Láminas" },
+          { word: "Tambor", hint: "Parche" },
+          { word: "Pandereta", hint: "Sonajas" },
+          { word: "Órgano", hint: "Tubos" },
+          { word: "Clarinete", hint: "Caña" },
+          { word: "Trombón", hint: "Vara" },
+          { word: "Violonchelo", hint: "Pica" },
+          { word: "Maracas", hint: "Semillas" },
+          { word: "Rock", hint: "Distorsión" },
+          { word: "Jazz", hint: "Improvisación" },
+          { word: "Reggaetón", hint: "Perreo" },
+          { word: "Ópera", hint: "Soprano" },
+          { word: "Salsa", hint: "Clave" },
+          { word: "Cumbia", hint: "Güiro" },
+          { word: "Hip Hop", hint: "Rima" },
+          { word: "Electrónica", hint: "Sintetizador" },
+          { word: "Blues", hint: "Melancolía" },
+          { word: "Reggae", hint: "Jamaica" }
+        ]
+      },
+      transportes: {
+        label: "Vehículos y Transportes",
+        isDefault: true,
+        items: [
+          { word: "Avión", hint: "Turbina" },
+          { word: "Helicóptero", hint: "Hélice" },
+          { word: "Submarino", hint: "Periscopio" },
+          { word: "Tren bala", hint: "Riel" },
+          { word: "Tranvía", hint: "Catenaria" },
+          { word: "Bicicleta", hint: "Cadena" },
+          { word: "Motocicleta", hint: "Casco" },
+          { word: "Velero", hint: "Timón" },
+          { word: "Crucero", hint: "Camarote" },
+          { word: "Canoa", hint: "Remo" },
+          { word: "Globo aerostático", hint: "Canasta" },
+          { word: "Cohete", hint: "Propulsor" },
+          { word: "Ambulancia", hint: "Sirena" },
+          { word: "Camión de bomberos", hint: "Escalera" },
+          { word: "Tractor", hint: "Arado" },
+          { word: "Excavadora", hint: "Pala" },
+          { word: "Teleférico", hint: "Cable" },
+          { word: "Funicular", hint: "Pendiente" },
+          { word: "Monopatín", hint: "Ruedas" },
+          { word: "Patinete eléctrico", hint: "Manillar" },
+          { word: "Trineo", hint: "Nieve" },
+          { word: "Carruaje", hint: "Riendas" },
+          { word: "Transbordador", hint: "Muelle" },
+          { word: "Lancha", hint: "Fueraborda" },
+          { word: "Dirigible", hint: "Helio" },
+          { word: "Grúa", hint: "Gancho" },
+          { word: "Colectivo", hint: "Parada" },
+          { word: "Taxi", hint: "Tarifa" },
+          { word: "Limusina", hint: "Chofer" },
+          { word: "Cuatriciclo", hint: "Médano" }
+        ]
+      },
+      tecnologia: {
+        label: "Tecnología e Internet",
+        isDefault: true,
+        items: [
+          { word: "Smartphone", hint: "Táctil" },
+          { word: "Wi-Fi", hint: "Señal" },
+          { word: "Bluetooth", hint: "Emparejar" },
+          { word: "Inteligencia Artificial", hint: "Algoritmo" },
+          { word: "Nube", hint: "Servidor" },
+          { word: "Contraseña", hint: "Cifrado" },
+          { word: "Virus informático", hint: "Malware" },
+          { word: "Antivirus", hint: "Escaneo" },
+          { word: "Código QR", hint: "Matriz" },
+          { word: "Realidad Virtual", hint: "Visor" },
+          { word: "Dron", hint: "Control" },
+          { word: "Impresora 3D", hint: "Filamento" },
+          { word: "Microprocesador", hint: "Silicio" },
+          { word: "Disco duro", hint: "Almacenamiento" },
+          { word: "Memoria USB", hint: "Puerto" },
+          { word: "Teclado", hint: "Atajo" },
+          { word: "Mouse", hint: "Cursor" },
+          { word: "Webcam", hint: "Lente" },
+          { word: "Router", hint: "Antena" },
+          { word: "Satélite", hint: "Órbita" },
+          { word: "GPS", hint: "Coordenadas" },
+          { word: "Podcast", hint: "Episodio" },
+          { word: "Streaming", hint: "Directo" },
+          { word: "Hashtag", hint: "Etiqueta" },
+          { word: "Emoji", hint: "Expresión" },
+          { word: "Batería de litio", hint: "Carga" },
+          { word: "Panel solar", hint: "Fotovoltaico" },
+          { word: "Robot aspirador", hint: "Sensor" },
+          { word: "Smartwatch", hint: "Pulso" },
+          { word: "Criptomoneda", hint: "Cadena" }
+        ]
+      },
+      cuerpo_salud: {
+        label: "Cuerpo Humano y Salud",
+        isDefault: true,
+        items: [
+          { word: "Corazón", hint: "Latido" },
+          { word: "Cerebro", hint: "Neurona" },
+          { word: "Pulmones", hint: "Oxígeno" },
+          { word: "Estómago", hint: "Digestión" },
+          { word: "Hígado", hint: "Bilis" },
+          { word: "Riñones", hint: "Filtro" },
+          { word: "Esqueleto", hint: "Calcio" },
+          { word: "Columna vertebral", hint: "Vértebra" },
+          { word: "Cráneo", hint: "Casco" },
+          { word: "Costillas", hint: "Tórax" },
+          { word: "Piel", hint: "Poros" },
+          { word: "Ojo", hint: "Pupila" },
+          { word: "Oído", hint: "Tímpano" },
+          { word: "Lengua", hint: "Papilas" },
+          { word: "Dientes", hint: "Esmalte" },
+          { word: "Sangre", hint: "Glóbulos" },
+          { word: "Venas", hint: "Circulación" },
+          { word: "Músculo", hint: "Fibra" },
+          { word: "Tendón", hint: "Articulación" },
+          { word: "Vacuna", hint: "Inmunidad" },
+          { word: "Radiografía", hint: "Hueso" },
+          { word: "Termómetro", hint: "Fiebre" },
+          { word: "Estetoscopio", hint: "Pulso" },
+          { word: "Vendaje", hint: "Gasa" },
+          { word: "Yeso", hint: "Fractura" },
+          { word: "Antibiótico", hint: "Bacteria" },
+          { word: "Vitamina", hint: "Nutriente" },
+          { word: "Alergia", hint: "Estornudo" },
+          { word: "Cicatriz", hint: "Marca" },
+          { word: "Huella digital", hint: "Yema" }
+        ]
+      },
+      naturaleza_clima: {
+        label: "Naturaleza y Clima",
+        isDefault: true,
+        items: [
+          { word: "Arcoíris", hint: "Refracción" },
+          { word: "Relámpago", hint: "Descarga" },
+          { word: "Trueno", hint: "Estruendo" },
+          { word: "Tornado", hint: "Embudo" },
+          { word: "Huracán", hint: "Ojo" },
+          { word: "Terremoto", hint: "Falla" },
+          { word: "Tsunami", hint: "Maremoto" },
+          { word: "Avalancha", hint: "Ladera" },
+          { word: "Glaciar", hint: "Masa" },
+          { word: "Iceberg", hint: "Flotante" },
+          { word: "Cascada", hint: "Caída" },
+          { word: "Géiser", hint: "Vapor" },
+          { word: "Oasis", hint: "Palmera" },
+          { word: "Cañón", hint: "Acantilado" },
+          { word: "Cueva", hint: "Estalactita" },
+          { word: "Arrecife", hint: "Coral" },
+          { word: "Pantano", hint: "Lodo" },
+          { word: "Aurora boreal", hint: "Polo" },
+          { word: "Eclipse", hint: "Sombra" },
+          { word: "Granizo", hint: "Piedra" },
+          { word: "Niebla", hint: "Visibilidad" },
+          { word: "Rocío", hint: "Madrugada" },
+          { word: "Sequía", hint: "Aridez" },
+          { word: "Inundación", hint: "Desborde" },
+          { word: "Bosque", hint: "Corteza" },
+          { word: "Cactus", hint: "Espina" },
+          { word: "Girasol", hint: "Semilla" },
+          { word: "Bambú", hint: "Caña" },
+          { word: "Musgo", hint: "Humedad" },
+          { word: "Marea", hint: "Luna" }
+        ]
+      },
+      historia_mitologia: {
+        label: "Historia y Mitología",
+        isDefault: true,
+        items: [
+          { word: "Pirámide", hint: "Tumba" },
+          { word: "Vikingo", hint: "Escudo" },
+          { word: "Samurái", hint: "Katana" },
+          { word: "Caballero medieval", hint: "Armadura" },
+          { word: "Gladiador", hint: "Arena" },
+          { word: "Faraón", hint: "Dinastía" },
+          { word: "Pirata", hint: "Parche" },
+          { word: "Momia", hint: "Venda" },
+          { word: "Caballo de Troya", hint: "Madera" },
+          { word: "Guillotina", hint: "Revolución" },
+          { word: "Imprenta", hint: "Tipos" },
+          { word: "Papiro", hint: "Escriba" },
+          { word: "Zeus", hint: "Rayo" },
+          { word: "Poseidón", hint: "Tridente" },
+          { word: "Medusa", hint: "Serpientes" },
+          { word: "Minotauro", hint: "Laberinto" },
+          { word: "Centauro", hint: "Galope" },
+          { word: "Fénix", hint: "Cenizas" },
+          { word: "Dragón", hint: "Escamas" },
+          { word: "Sirena", hint: "Canto" },
+          { word: "Unicornio", hint: "Frente" },
+          { word: "Vampiro", hint: "Colmillos" },
+          { word: "Hombre lobo", hint: "Luna llena" },
+          { word: "Excalibur", hint: "Roca" },
+          { word: "Atlántida", hint: "Sumergida" },
+          { word: "Olimpo", hint: "Cumbre" },
+          { word: "Valhalla", hint: "Guerreros" },
+          { word: "Esfinge", hint: "Enigma" },
+          { word: "Coloso", hint: "Estatua" },
+          { word: "Catapulta", hint: "Asedio" }
+        ]
+      },
+      ropa_accesorios: {
+        label: "Ropa y Accesorios",
+        isDefault: true,
+        items: [
+          { word: "Corbata", hint: "Nudo" },
+          { word: "Bufanda", hint: "Cuello" },
+          { word: "Guantes", hint: "Dedos" },
+          { word: "Cinturón", hint: "Hebilla" },
+          { word: "Sombrero", hint: "Ala" },
+          { word: "Gorra", hint: "Visera" },
+          { word: "Impermeable", hint: "Capucha" },
+          { word: "Smoking", hint: "Gala" },
+          { word: "Pijama", hint: "Descanso" },
+          { word: "Bata", hint: "Lazo" },
+          { word: "Medias", hint: "Par" },
+          { word: "Zapatillas", hint: "Cordones" },
+          { word: "Botas", hint: "Caña" },
+          { word: "Sandalias", hint: "Verano" },
+          { word: "Tacones", hint: "Altura" },
+          { word: "Chaleco", hint: "Sin mangas" },
+          { word: "Suéter", hint: "Lana" },
+          { word: "Camisa", hint: "Puño" },
+          { word: "Pantalón", hint: "Bolsillo" },
+          { word: "Falda", hint: "Pliegue" },
+          { word: "Traje de baño", hint: "Piscina" },
+          { word: "Delantal", hint: "Cocina" },
+          { word: "Overol", hint: "Tirantes" },
+          { word: "Poncho", hint: "Tejido" },
+          { word: "Kimono", hint: "Faja" },
+          { word: "Reloj pulsera", hint: "Correa" },
+          { word: "Anillo", hint: "Alianza" },
+          { word: "Collar", hint: "Dije" },
+          { word: "Aros", hint: "Lóbulo" },
+          { word: "Gafas de sol", hint: "Filtro" }
+        ]
+      }
+    };
+
+    function cloneDefaultCategories() {
+      const copy = {};
+      for (const [key, cat] of Object.entries(DEFAULT_CATEGORIES)) {
+        copy[key] = {
+          label: cat.label,
+          isDefault: Boolean(cat.isDefault),
+          protected: Boolean(cat.protected),
+          items: cat.items.map((item) => ({ ...item }))
+        };
+      }
+      return copy;
+    }
+
+    const state = {
+      players: ["Ana", "Bruno", "Carla", "Diego"],
+      categories: cloneDefaultCategories(),
+      selectedCategories: new Set(["lugares"]),
+      editingCategoryKey: null,
+      usedWordKeys: new Set(),
+      impostors: 1,
+      impostorHint: true,
+      randomStarter: true,
+      mysteryMode: "mixed", // "mixed" | "secret_single" | "public_single"
+      round: null
+    };
+
+    const els = {
+      setupSection: document.getElementById("setup-section"),
+      gameSection: document.getElementById("game-section"),
+      playerCount: document.getElementById("player-count"),
+      addPlayerForm: document.getElementById("add-player-form"),
+      playerNameInput: document.getElementById("player-name-input"),
+      playersList: document.getElementById("players-list"),
+      setupError: document.getElementById("setup-error"),
+      loadDemoBtn: document.getElementById("load-demo-btn"),
+      clearPlayersBtn: document.getElementById("clear-players-btn"),
+      saveIndicator: document.getElementById("save-indicator"),
+      deckProgressPill: document.getElementById("deck-progress-pill"),
+      impostorCountInput: document.getElementById("impostor-count-input"),
+      impostorHint: document.getElementById("impostor-hint"),
+      mysteryModeSelect: document.getElementById("mystery-mode-select"),
+      impostorHintCheckbox: document.getElementById("impostor-hint-checkbox"),
+      randomStarterCheckbox: document.getElementById("random-starter-checkbox"),
+      selectedCategoriesCount: document.getElementById("selected-categories-count"),
+      selectAllCatsBtn: document.getElementById("select-all-cats-btn"),
+      clearCatsBtn: document.getElementById("clear-cats-btn"),
+      resetUsedWordsBtn: document.getElementById("reset-used-words-btn"),
+      createCategoryForm: document.getElementById("create-category-form"),
+      newCategoryNameInput: document.getElementById("new-category-name-input"),
+      categoriesViewport: document.getElementById("categories-viewport"),
+      categoryEditorPanel: document.getElementById("category-editor-panel"),
+      editorCategoryTitle: document.getElementById("editor-category-title"),
+      restoreDefaultCatBtn: document.getElementById("restore-default-cat-btn"),
+      deleteCustomCatBtn: document.getElementById("delete-custom-cat-btn"),
+      clearCatWordsBtn: document.getElementById("clear-cat-words-btn"),
+      closeEditorBtn: document.getElementById("close-editor-btn"),
+      addWordsForm: document.getElementById("add-words-form"),
+      wordsInput: document.getElementById("words-input"),
+      pasteClipboardBtn: document.getElementById("paste-clipboard-btn"),
+      wordClueInput: document.getElementById("word-clue-input"),
+      clipboardStatus: document.getElementById("clipboard-status"),
+      editorWordsList: document.getElementById("editor-words-list"),
+      deckNotice: document.getElementById("deck-notice"),
+      startGameBtn: document.getElementById("start-game-btn"),
+      factoryResetBtn: document.getElementById("factory-reset-btn"),
+      exportJsonBtn: document.getElementById("export-json-btn"),
+      downloadJsonBtn: document.getElementById("download-json-btn"),
+      importFileInput: document.getElementById("import-file-input"),
+      importTextBtn: document.getElementById("import-text-btn"),
+      jsonIoArea: document.getElementById("json-io-area"),
+      jsonStatus: document.getElementById("json-status"),
+      gameMetaPill: document.getElementById("game-meta-pill"),
+      turnProgress: document.getElementById("turn-progress"),
+      currentPlayerName: document.getElementById("current-player-name"),
+      toggleSecretBtn: document.getElementById("toggle-secret-btn"),
+      nextPlayerBtn: document.getElementById("next-player-btn"),
+      secretPanel: document.getElementById("secret-panel"),
+      roleDisplay: document.getElementById("role-display"),
+      publicCategoryDisplay: document.getElementById("public-category-display"),
+      wordDisplay: document.getElementById("word-display"),
+      clueDisplay: document.getElementById("clue-display"),
+      roundReadyBox: document.getElementById("round-ready-box"),
+      starterPlayerBanner: document.getElementById("starter-player-banner"),
+      starterPlayerName: document.getElementById("starter-player-name"),
+      newRoundBtn: document.getElementById("new-round-btn"),
+      backToSetupBtn: document.getElementById("back-to-setup-btn"),
+      abortGameBtn: document.getElementById("abort-game-btn"),
+      abortRow: document.getElementById("abort-row")
+    };
+
+    /* PERSISTENCIA AUTOMÁTICA (localStorage) */
+    function saveStateToStorage() {
+      try {
+        const serializedCategories = {};
+        for (const [key, cat] of Object.entries(state.categories)) {
+          serializedCategories[key] = {
+            label: cat.label,
+            isDefault: Boolean(cat.isDefault),
+            protected: Boolean(cat.protected),
+            items: cat.items.map((item) => ({ word: item.word, hint: item.hint || "" }))
+          };
+        }
+
+        const dataToSave = {
+          players: [...state.players],
+          categories: serializedCategories,
+          selectedCategories: [...state.selectedCategories],
+          usedWordKeys: [...state.usedWordKeys],
+          impostors: state.impostors,
+          impostorHint: state.impostorHint,
+          randomStarter: state.randomStarter,
+          mysteryMode: state.mysteryMode
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+        if (els.saveIndicator) {
+          els.saveIndicator.textContent = "💾 Guardado";
+        }
+      } catch (err) {
+        if (els.saveIndicator) {
+          els.saveIndicator.textContent = "⚠️ Sin almacenamiento local";
+        }
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+
+        if (Array.isArray(parsed.players)) {
+          state.players = dedupeList(parsed.players);
+        }
+
+        if (parsed.categories && typeof parsed.categories === "object") {
+          const restored = cloneDefaultCategories();
+          for (const [key, val] of Object.entries(parsed.categories)) {
+            if (!val || typeof val !== "object") continue;
+            // Omitir la antigua categoría "personalizada" si estaba vacía
+            if (key === "personalizada" && (!Array.isArray(val.items) || val.items.length === 0)) {
+              continue;
+            }
+            const items = Array.isArray(val.items)
+              ? val.items
+                  .filter((it) => it && typeof it.word === "string" && it.word.trim())
+                  .map((it) => ({
+                    word: it.word.trim(),
+                    hint: typeof it.hint === "string" ? it.hint.trim() : ""
+                  }))
+              : [];
+
+            if (restored[key]) {
+              // Si una categoría base tenía solo las 8 palabras viejas sin editar, actualizar a las 30 nuevas
+              const isOldDefaultUnedited =
+                ["lugares", "comida", "objetos", "profesiones"].includes(key) && items.length === 8;
+              if (!isOldDefaultUnedited) {
+                restored[key].items = items;
+              }
+              if (typeof val.label === "string" && val.label.trim()) {
+                restored[key].label = val.label.trim();
+              }
+            } else {
+              restored[key] = {
+                label: typeof val.label === "string" && val.label.trim() ? val.label.trim() : key,
+                isDefault: false,
+                protected: false,
+                items
+              };
+            }
+          }
+          state.categories = restored;
+        }
+
+        if (Array.isArray(parsed.selectedCategories)) {
+          const valid = parsed.selectedCategories.filter((k) => typeof k === "string" && state.categories[k]);
+          state.selectedCategories = new Set(valid.length > 0 ? valid : ["lugares"]);
+        }
+
+        if (Array.isArray(parsed.usedWordKeys)) {
+          state.usedWordKeys = new Set(
+            parsed.usedWordKeys.filter((k) => typeof k === "string").map((k) => k.toLowerCase())
+          );
+        }
+
+        if (typeof parsed.impostors === "number" && Number.isFinite(parsed.impostors)) {
+          state.impostors = Math.trunc(parsed.impostors);
+        }
+        if (typeof parsed.impostorHint === "boolean") {
+          state.impostorHint = parsed.impostorHint;
+        }
+        if (typeof parsed.randomStarter === "boolean") {
+          state.randomStarter = parsed.randomStarter;
+        }
+        if (["mixed", "secret_single", "public_single"].includes(parsed.mysteryMode)) {
+          state.mysteryMode = parsed.mysteryMode;
+        }
+      } catch (err) {
+        // Si los datos guardados están corruptos, se mantienen los valores por defecto
+      }
+    }
+
+    function parseCommaList(rawText) {
+      return rawText
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    function dedupeList(items) {
+      const result = [];
+      const seen = new Set();
+      for (const item of items) {
+        if (typeof item !== "string") continue;
+        const trimmed = item.trim();
+        if (!trimmed) continue;
+        const key = trimmed.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          result.push(trimmed);
+        }
+      }
+      return result;
+    }
+
+    function parseWordsAndHints(rawWordsText, fallbackClueText) {
+      const entries = [];
+      const bracketRegex = /\[([^\]]+)\]/g;
+      let match;
+      let lastIndex = 0;
+
+      while ((match = bracketRegex.exec(rawWordsText)) !== null) {
+        const before = rawWordsText.slice(lastIndex, match.index).replace(/,/g, " ").trim();
+        if (before) {
+          for (const plainWord of parseCommaList(before)) {
+            entries.push({ word: plainWord, hint: fallbackClueText.trim() });
+          }
+        }
+
+        const innerParts = match[1].split(",");
+        const word = (innerParts[0] || "").trim();
+        const hint = innerParts.slice(1).join(",").trim() || fallbackClueText.trim();
+        if (word) {
+          entries.push({ word, hint });
+        }
+
+        lastIndex = bracketRegex.lastIndex;
+      }
+
+      const trailing = rawWordsText.slice(lastIndex).trim();
+      if (trailing) {
+        for (const plainWord of parseCommaList(trailing)) {
+          entries.push({ word: plainWord, hint: fallbackClueText.trim() });
+        }
+      }
+
+      return entries;
+    }
+
+    function slugifyCategoryName(name) {
+      const base = name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      let candidate = base || "mazo";
+      let counter = 2;
+      while (state.categories[candidate]) {
+        candidate = `${base || "mazo"}_${counter}`;
+        counter += 1;
+      }
+      return candidate;
+    }
+
+    function getMaxImpostors(playerCount) {
+      return Math.max(1, playerCount - 1);
+    }
+
+    function normalizeImpostors() {
+      if (state.players.length >= 3) {
+        const maxImp = getMaxImpostors(state.players.length);
+        state.impostors = Math.min(Math.max(1, state.impostors), maxImp);
+        els.impostorCountInput.max = String(maxImp);
+      } else {
+        state.impostors = 1;
+        els.impostorCountInput.max = "1";
+      }
+      els.impostorCountInput.value = String(state.impostors);
+      els.impostorHint.textContent =
+        state.players.length >= 3
+          ? `Rango: 1 a ${getMaxImpostors(state.players.length)}.`
+          : "Mínimo 3 jugadores.";
+    }
+
+    function setSetupError(msg = "") {
+      els.setupError.textContent = msg;
+    }
+
+    function setDeckNotice(msg = "") {
+      els.deckNotice.textContent = msg;
+    }
+
+    function setClipboardStatus(msg = "", type = "") {
+      els.clipboardStatus.textContent = msg;
+      els.clipboardStatus.className = `status-msg ${type}`.trim();
+    }
+
+    function setJsonStatus(msg = "", type = "") {
+      els.jsonStatus.textContent = msg;
+      els.jsonStatus.className = `status-msg ${type}`.trim();
+    }
+
+    function getActivePool(categoryKeysList = [...state.selectedCategories]) {
+      const pool = [];
+      const seenWords = new Set();
+
+      for (const catKey of categoryKeysList) {
+        const cat = state.categories[catKey];
+        if (!cat) continue;
+        for (const item of cat.items) {
+          const normKey = item.word.trim().toLowerCase();
+          if (!normKey || seenWords.has(normKey)) continue;
+          seenWords.add(normKey);
+          pool.push({
+            word: item.word.trim(),
+            hint: (item.hint || "").trim(),
+            categoryKey: catKey,
+            categoryLabel: cat.label
+          });
+        }
+      }
+      return pool;
+    }
+
+    function updateDeckStats() {
+      const pool = getActivePool();
+      if (pool.length === 0) {
+        els.deckProgressPill.textContent = "0 palabras disponibles";
+        return;
+      }
+      const remaining = pool.filter((entry) => !state.usedWordKeys.has(entry.word.toLowerCase())).length;
+      els.deckProgressPill.textContent = `${remaining} / ${pool.length} sin repetir`;
+    }
+
+    function renderPlayersChips() {
+      els.playersList.innerHTML = "";
+      if (state.players.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.textContent = "No hay participantes todavía. Añade nombres o importa un JSON.";
+        els.playersList.appendChild(empty);
+        return;
+      }
+
+      state.players.forEach((name, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+
+        const span = document.createElement("span");
+        span.textContent = name;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = `Quitar a ${name}`;
+        btn.setAttribute("aria-label", `Quitar a ${name}`);
+        btn.textContent = "×";
+        btn.addEventListener("click", () => {
+          state.players.splice(idx, 1);
+          setSetupError("");
+          renderSetup();
+        });
+
+        chip.appendChild(span);
+        chip.appendChild(btn);
+        els.playersList.appendChild(chip);
+      });
+    }
+
+    function renderCategoriesViewport() {
+      els.categoriesViewport.innerHTML = "";
+      els.selectedCategoriesCount.textContent = String(state.selectedCategories.size);
+
+      for (const [key, cat] of Object.entries(state.categories)) {
+        const isSelected = state.selectedCategories.has(key);
+        const isEditing = state.editingCategoryKey === key;
+
+        const row = document.createElement("div");
+        row.className = `category-item${isSelected ? " selected" : ""}${isEditing ? " editing" : ""}`;
+
+        const label = document.createElement("label");
+        label.className = "category-check-label";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isSelected;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            state.selectedCategories.add(key);
+          } else {
+            state.selectedCategories.delete(key);
+          }
+          setSetupError("");
+          renderSetup();
+        });
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "category-name";
+        nameSpan.textContent = cat.label;
+
+        const countBadge = document.createElement("span");
+        countBadge.className = "category-count-badge";
+        countBadge.textContent = `${cat.items.length} palabra${cat.items.length === 1 ? "" : "s"}`;
+
+        label.appendChild(checkbox);
+        label.appendChild(nameSpan);
+        label.appendChild(countBadge);
+
+        const gearBtn = document.createElement("button");
+        gearBtn.type = "button";
+        gearBtn.className = `gear-btn${isEditing ? " active" : ""}`;
+        gearBtn.title = `Configurar palabras de ${cat.label}`;
+        gearBtn.setAttribute("aria-label", `Configurar palabras de ${cat.label}`);
+        gearBtn.textContent = "⚙️";
+        gearBtn.addEventListener("click", () => {
+          state.editingCategoryKey = state.editingCategoryKey === key ? null : key;
+          setClipboardStatus("");
+          renderSetup();
+          if (state.editingCategoryKey) {
+            els.wordsInput.focus();
+          }
+        });
+
+        row.appendChild(label);
+        row.appendChild(gearBtn);
+        els.categoriesViewport.appendChild(row);
+      }
+    }
+
+    function renderCategoryEditor() {
+      const key = state.editingCategoryKey;
+      if (!key || !state.categories[key]) {
+        els.categoryEditorPanel.classList.add("hidden");
+        return;
+      }
+
+      const cat = state.categories[key];
+      els.categoryEditorPanel.classList.remove("hidden");
+      els.editorCategoryTitle.textContent = `⚙️ Editando: ${cat.label} (${cat.items.length})`;
+      els.restoreDefaultCatBtn.classList.toggle("hidden", !cat.isDefault);
+      els.deleteCustomCatBtn.classList.toggle("hidden", Boolean(cat.isDefault || cat.protected));
+
+      els.editorWordsList.innerHTML = "";
+      if (cat.items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.textContent = "Este mazo no tiene palabras todavía. Añade algunas arriba o pégalas desde el portapapeles.";
+        els.editorWordsList.appendChild(empty);
+        return;
+      }
+
+      cat.items.forEach((entry, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+
+        const span = document.createElement("span");
+        span.textContent = entry.word;
+        chip.appendChild(span);
+
+        if (entry.hint) {
+          const clueBadge = document.createElement("span");
+          clueBadge.className = "chip-clue";
+          clueBadge.textContent = `Pista: ${entry.hint}`;
+          chip.appendChild(clueBadge);
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = `Quitar ${entry.word}`;
+        btn.setAttribute("aria-label", `Quitar ${entry.word}`);
+        btn.textContent = "×";
+        btn.addEventListener("click", () => {
+          cat.items.splice(idx, 1);
+          renderSetup();
+        });
+
+        chip.appendChild(btn);
+        els.editorWordsList.appendChild(chip);
+      });
+    }
+
+    function renderSetup(skipSave = false) {
+      els.playerCount.textContent = String(state.players.length);
+      renderPlayersChips();
+
+      normalizeImpostors();
+      els.mysteryModeSelect.value = state.mysteryMode;
+      els.impostorHintCheckbox.checked = state.impostorHint;
+      els.randomStarterCheckbox.checked = state.randomStarter;
+
+      renderCategoriesViewport();
+      renderCategoryEditor();
+      updateDeckStats();
+
+      els.startGameBtn.disabled = state.players.length < 3;
+
+      if (!skipSave) {
+        saveStateToStorage();
+      }
+    }
+
+    function addPlayersFromInput(raw) {
+      const parsedNames = parseCommaList(raw);
+      if (parsedNames.length === 0) {
+        setSetupError("Escribe al menos un nombre válido.");
+        return;
+      }
+
+      let added = 0;
+      for (const name of parsedNames) {
+        const exists = state.players.some((p) => p.toLowerCase() === name.toLowerCase());
+        if (!exists) {
+          state.players.push(name);
+          added += 1;
+        }
+      }
+
+      if (added === 0) {
+        setSetupError("Esos nombres ya estaban en la lista.");
+      } else {
+        setSetupError("");
+      }
+      renderSetup();
+    }
+
+    function addWordsToEditingCategory(rawWords, rawClue) {
+      const key = state.editingCategoryKey;
+      if (!key || !state.categories[key]) return 0;
+
+      const cat = state.categories[key];
+      const entries = parseWordsAndHints(rawWords, rawClue);
+      if (entries.length === 0) return 0;
+
+      for (const { word, hint } of entries) {
+        const existingIndex = cat.items.findIndex((item) => item.word.toLowerCase() === word.toLowerCase());
+        if (existingIndex === -1) {
+          cat.items.push({ word, hint });
+        } else if (hint) {
+          cat.items[existingIndex].hint = hint;
+        }
+      }
+
+      if (!state.selectedCategories.has(key) && cat.items.length > 0) {
+        state.selectedCategories.add(key);
+      }
+
+      setSetupError("");
+      renderSetup();
+      return entries.length;
+    }
+
+    function pickSecretWordAndHint() {
+      const nonEmptySelectedKeys = [...state.selectedCategories].filter((key) => {
+        const cat = state.categories[key];
+        return cat && cat.items.length > 0;
+      });
+
+      let targetCategoryKeys = nonEmptySelectedKeys;
+      let chosenCategoryLabel = null;
+
+      if (state.mysteryMode === "secret_single" || state.mysteryMode === "public_single") {
+        const keysWithUnused = nonEmptySelectedKeys.filter((key) =>
+          state.categories[key].items.some((item) => !state.usedWordKeys.has(item.word.trim().toLowerCase()))
+        );
+        const candidateKeys = keysWithUnused.length > 0 ? keysWithUnused : nonEmptySelectedKeys;
+        const pickedKey = candidateKeys[Math.floor(Math.random() * candidateKeys.length)];
+        targetCategoryKeys = [pickedKey];
+        chosenCategoryLabel = state.categories[pickedKey].label;
+      }
+
+      const pool = getActivePool(targetCategoryKeys);
+      let available = pool.filter((entry) => !state.usedWordKeys.has(entry.word.toLowerCase()));
+      let deckWasReset = false;
+
+      if (available.length === 0) {
+        const fullPool = getActivePool(nonEmptySelectedKeys);
+        for (const entry of fullPool) {
+          state.usedWordKeys.delete(entry.word.toLowerCase());
+        }
+        available = [...pool];
+        deckWasReset = true;
+      }
+
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      state.usedWordKeys.add(chosen.word.toLowerCase());
+      saveStateToStorage();
+
+      let hint = chosen.hint;
+      if (!hint) {
+        const sameCatOthers = pool.filter(
+          (item) => item.categoryKey === chosen.categoryKey && item.word.toLowerCase() !== chosen.word.toLowerCase()
+        );
+        if (sameCatOthers.length > 0) {
+          hint = sameCatOthers[Math.floor(Math.random() * sameCatOthers.length)].word;
+        } else {
+          hint = chosen.categoryLabel;
+        }
+      }
+
+      return {
+        word: chosen.word,
+        hint,
+        categoryLabel: chosenCategoryLabel || chosen.categoryLabel,
+        showPublicCategory: state.mysteryMode === "public_single",
+        deckWasReset
+      };
+    }
+
+    function startRound() {
+      if (state.players.length < 3) {
+        setSetupError("Necesitas al menos 3 participantes para jugar.");
+        return;
+      }
+      normalizeImpostors();
+
+      if (state.selectedCategories.size === 0) {
+        setSetupError("Selecciona al menos una categoría en la lista.");
+        return;
+      }
+
+      const pool = getActivePool();
+      if (pool.length === 0) {
+        setSetupError("Las categorías seleccionadas no tienen palabras. Pulsa ⚙️ para añadir algunas.");
+        return;
+      }
+
+      setSetupError("");
+
+      const indices = state.players.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      const impostorSet = new Set(indices.slice(0, state.impostors));
+      const { word, hint, categoryLabel, showPublicCategory, deckWasReset } = pickSecretWordAndHint();
+      const starterPlayer = state.randomStarter
+        ? state.players[Math.floor(Math.random() * state.players.length)]
+        : null;
+
+      setDeckNotice(
+        deckWasReset
+          ? "🔄 Se completaron todas las palabras seleccionadas; el mazo se reinició automáticamente."
+          : ""
+      );
+
+      state.round = {
+        players: [...state.players],
+        impostors: state.impostors,
+        impostorHint: state.impostorHint,
+        impostorSet,
+        secretWord: word,
+        hintWord: hint,
+        categoryLabel,
+        showPublicCategory,
+        starterPlayer,
+        currentIndex: 0,
+        revealed: false,
+        viewedCurrent: false
+      };
+
+      els.setupSection.classList.add("hidden");
+      els.gameSection.classList.remove("hidden");
+      els.roundReadyBox.classList.add("hidden");
+      els.abortRow.classList.remove("hidden");
+      renderRoundTurn();
+    }
+
+    function renderRoundTurn() {
+      const r = state.round;
+      if (!r) return;
+
+      const hintTag = r.impostorHint ? " · Pista activa" : "";
+      const themeTag = r.showPublicCategory ? ` · Tema: ${r.categoryLabel}` : "";
+      els.gameMetaPill.textContent = `${r.players.length} jugadores · ${r.impostors} impostor(es)${hintTag}${themeTag}`;
+
+      if (r.currentIndex >= r.players.length) {
+        els.turnProgress.textContent = "Ronda lista";
+        els.currentPlayerName.textContent = "Todos han revisado su rol";
+        els.toggleSecretBtn.disabled = true;
+        els.nextPlayerBtn.disabled = true;
+        els.secretPanel.classList.add("hidden");
+        els.roundReadyBox.classList.remove("hidden");
+        els.abortRow.classList.add("hidden");
+
+        if (r.starterPlayer) {
+          els.starterPlayerName.textContent = r.starterPlayer;
+          els.starterPlayerBanner.classList.remove("hidden");
+        } else {
+          els.starterPlayerBanner.classList.add("hidden");
+        }
+        return;
+      }
+
+      const playerName = r.players[r.currentIndex];
+      els.turnProgress.textContent = `Jugador ${r.currentIndex + 1} de ${r.players.length}`;
+      els.currentPlayerName.textContent = playerName;
+      r.revealed = false;
+      r.viewedCurrent = false;
+      els.secretPanel.classList.add("hidden");
+      els.clueDisplay.classList.add("hidden");
+      els.publicCategoryDisplay.classList.add("hidden");
+      els.toggleSecretBtn.disabled = false;
+      els.toggleSecretBtn.textContent = "Mostrar mi rol y palabra";
+      els.nextPlayerBtn.disabled = true;
+    }
+
+    function toggleSecret() {
+      const r = state.round;
+      if (!r || r.currentIndex >= r.players.length) return;
+
+      r.revealed = !r.revealed;
+      if (r.revealed) {
+        r.viewedCurrent = true;
+        const isImpostor = r.impostorSet.has(r.currentIndex);
+        els.secretPanel.classList.remove("hidden");
+        els.toggleSecretBtn.textContent = "Ocultar pantalla";
+        els.nextPlayerBtn.disabled = false;
+
+        if (r.showPublicCategory) {
+          els.publicCategoryDisplay.textContent = `📂 Categoría: ${r.categoryLabel}`;
+          els.publicCategoryDisplay.classList.remove("hidden");
+        } else {
+          els.publicCategoryDisplay.classList.add("hidden");
+        }
+
+        if (isImpostor) {
+          els.roleDisplay.innerHTML = `<span class="role-impostor">🎭 ERES EL IMPOSTOR</span>`;
+          els.wordDisplay.textContent = "No conoces la palabra secreta. ¡Engaña al grupo!";
+          if (r.impostorHint) {
+            els.clueDisplay.textContent = `💡 Palabra pista: ${r.hintWord}`;
+            els.clueDisplay.classList.remove("hidden");
+          } else {
+            els.clueDisplay.classList.add("hidden");
+          }
+        } else {
+          els.roleDisplay.innerHTML = `<span class="role-crew">✅ TRIPULANTE</span>`;
+          els.wordDisplay.textContent = `Palabra secreta: ${r.secretWord}`;
+          els.clueDisplay.classList.add("hidden");
+        }
+      } else {
+        els.secretPanel.classList.add("hidden");
+        els.toggleSecretBtn.textContent = "Mostrar mi rol y palabra";
+      }
+    }
+
+    function buildExportPayload() {
+      const serializedCategories = {};
+      for (const [key, cat] of Object.entries(state.categories)) {
+        serializedCategories[key] = {
+          label: cat.label,
+          items: cat.items.map((item) => ({ word: item.word, hint: item.hint || "" }))
+        };
+      }
+      return {
+        players: [...state.players],
+        selectedCategories: [...state.selectedCategories],
+        categories: serializedCategories,
+        impostors: state.impostors,
+        impostorHint: state.impostorHint,
+        randomStarter: state.randomStarter,
+        mysteryMode: state.mysteryMode
+      };
+    }
+
+    function applyImportedData(parsed) {
+      if (Array.isArray(parsed)) {
+        const cleaned = dedupeList(parsed);
+        if (cleaned.length === 0) throw new Error("No se encontraron jugadores válidos.");
+        state.players = cleaned;
+        setSetupError("");
+        renderSetup();
+        setJsonStatus(`Importados ${state.players.length} jugador(es).`, "ok");
+        return;
+      }
+
+      if (!parsed || typeof parsed !== "object") {
+        throw new Error("JSON inválido.");
+      }
+
+      if (Array.isArray(parsed.players)) {
+        state.players = dedupeList(parsed.players);
+      }
+
+      if (parsed.categories && typeof parsed.categories === "object" && !Array.isArray(parsed.categories)) {
+        const nextCategories = cloneDefaultCategories();
+        for (const [key, val] of Object.entries(parsed.categories)) {
+          if (!val || typeof val !== "object") continue;
+          const items = Array.isArray(val.items)
+            ? val.items
+                .filter((it) => it && typeof it.word === "string" && it.word.trim())
+                .map((it) => ({
+                  word: it.word.trim(),
+                  hint: typeof it.hint === "string" ? it.hint.trim() : ""
+                }))
+            : [];
+          if (nextCategories[key]) {
+            nextCategories[key].items = items;
+            if (typeof val.label === "string" && val.label.trim()) {
+              nextCategories[key].label = val.label.trim();
+            }
+          } else {
+            nextCategories[key] = {
+              label: typeof val.label === "string" && val.label.trim() ? val.label.trim() : key,
+              isDefault: false,
+              protected: false,
+              items
+            };
+          }
+        }
+        state.categories = nextCategories;
+      } else if (Array.isArray(parsed.words)) {
+        const hintsMap = parsed.wordHints && typeof parsed.wordHints === "object" ? parsed.wordHints : {};
+        state.categories.importadas = {
+          label: "Importadas",
+          isDefault: false,
+          protected: false,
+          items: dedupeList(parsed.words).map((w) => ({
+            word: w,
+            hint: typeof hintsMap[w] === "string" ? hintsMap[w].trim() : ""
+          }))
+        };
+      }
+
+      if (Array.isArray(parsed.selectedCategories)) {
+        const validSelected = parsed.selectedCategories.filter((k) => typeof k === "string" && state.categories[k]);
+        state.selectedCategories = new Set(validSelected);
+      } else if (Array.isArray(parsed.words) && parsed.words.length > 0) {
+        state.selectedCategories.add("importadas");
+      }
+
+      if (typeof parsed.impostors === "number" && Number.isFinite(parsed.impostors)) {
+        state.impostors = Math.trunc(parsed.impostors);
+      }
+      if (typeof parsed.impostorHint === "boolean") {
+        state.impostorHint = parsed.impostorHint;
+      }
+      if (typeof parsed.randomStarter === "boolean") {
+        state.randomStarter = parsed.randomStarter;
+      }
+      if (["mixed", "secret_single", "public_single"].includes(parsed.mysteryMode)) {
+        state.mysteryMode = parsed.mysteryMode;
+      }
+
+      state.usedWordKeys.clear();
+      state.editingCategoryKey = null;
+      setSetupError("");
+      setDeckNotice("");
+      renderSetup();
+      setJsonStatus(
+        `Importado correctamente: ${state.players.length} jugador(es) y ${state.selectedCategories.size} categoría(s) activa(s).`,
+        "ok"
+      );
+    }
+
+    // Eventos
+    els.addPlayerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addPlayersFromInput(els.playerNameInput.value);
+      els.playerNameInput.value = "";
+      els.playerNameInput.focus();
+    });
+
+    els.loadDemoBtn.addEventListener("click", () => {
+      state.players = ["Sofía", "Mateo", "Valentina", "Lucas", "Camila", "Tomás"];
+      state.impostors = 1;
+      setSetupError("");
+      renderSetup();
+    });
+
+    els.clearPlayersBtn.addEventListener("click", () => {
+      state.players = [];
+      setSetupError("");
+      renderSetup();
+    });
+
+    els.impostorCountInput.addEventListener("change", () => {
+      const val = parseInt(els.impostorCountInput.value, 10);
+      state.impostors = Number.isNaN(val) ? 1 : val;
+      normalizeImpostors();
+      saveStateToStorage();
+    });
+
+    els.mysteryModeSelect.addEventListener("change", () => {
+      state.mysteryMode = els.mysteryModeSelect.value;
+      saveStateToStorage();
+    });
+
+    els.impostorHintCheckbox.addEventListener("change", () => {
+      state.impostorHint = els.impostorHintCheckbox.checked;
+      saveStateToStorage();
+    });
+
+    els.randomStarterCheckbox.addEventListener("change", () => {
+      state.randomStarter = els.randomStarterCheckbox.checked;
+      saveStateToStorage();
+    });
+
+    els.createCategoryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = els.newCategoryNameInput.value.trim();
+      if (!rawName) return;
+
+      const key = slugifyCategoryName(rawName);
+      state.categories[key] = {
+        label: rawName,
+        isDefault: false,
+        protected: false,
+        items: []
+      };
+      state.selectedCategories.add(key);
+      state.editingCategoryKey = key;
+      els.newCategoryNameInput.value = "";
+      setClipboardStatus("");
+      renderSetup();
+      els.wordsInput.focus();
+    });
+
+    els.selectAllCatsBtn.addEventListener("click", () => {
+      for (const [key, cat] of Object.entries(state.categories)) {
+        if (cat.items.length > 0) {
+          state.selectedCategories.add(key);
+        }
+      }
+      setSetupError("");
+      renderSetup();
+    });
+
+    els.clearCatsBtn.addEventListener("click", () => {
+      state.selectedCategories.clear();
+      setSetupError("");
+      renderSetup();
+    });
+
+    els.resetUsedWordsBtn.addEventListener("click", () => {
+      state.usedWordKeys.clear();
+      setDeckNotice("Historial de palabras jugadas reiniciado.");
+      renderSetup();
+    });
+
+    els.addWordsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const count = addWordsToEditingCategory(els.wordsInput.value, els.wordClueInput.value);
+      if (count > 0) {
+        els.wordsInput.value = "";
+        els.wordClueInput.value = "";
+        setClipboardStatus("");
+      }
+      els.wordsInput.focus();
+    });
+
+    els.pasteClipboardBtn.addEventListener("click", async () => {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        setClipboardStatus("Tu navegador bloquea la lectura automática; pega manualmente en el cuadro.", "error");
+        els.wordsInput.focus();
+        return;
+      }
+
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          setClipboardStatus("El portapapeles está vacío.", "error");
+          return;
+        }
+        const addedCount = addWordsToEditingCategory(text, els.wordClueInput.value);
+        if (addedCount > 0) {
+          els.wordsInput.value = "";
+          els.wordClueInput.value = "";
+          setClipboardStatus(`Se importaron ${addedCount} elemento(s) desde el portapapeles.`, "ok");
+        } else {
+          els.wordsInput.value = text;
+          setClipboardStatus("No se detectaron palabras válidas en el texto pegado.", "error");
+        }
+      } catch (err) {
+        setClipboardStatus("Permiso denegado para leer el portapapeles. Pega el texto en el cuadro.", "error");
+        els.wordsInput.focus();
+      }
+    });
+
+    els.restoreDefaultCatBtn.addEventListener("click", () => {
+      const key = state.editingCategoryKey;
+      if (!key || !DEFAULT_CATEGORIES[key]) return;
+      state.categories[key].items = DEFAULT_CATEGORIES[key].items.map((item) => ({ ...item }));
+      renderSetup();
+    });
+
+    els.deleteCustomCatBtn.addEventListener("click", () => {
+      const key = state.editingCategoryKey;
+      if (!key || !state.categories[key]) return;
+      const cat = state.categories[key];
+      if (cat.isDefault || cat.protected) return;
+
+      delete state.categories[key];
+      state.selectedCategories.delete(key);
+      state.editingCategoryKey = null;
+      renderSetup();
+    });
+
+    els.clearCatWordsBtn.addEventListener("click", () => {
+      const key = state.editingCategoryKey;
+      if (!key || !state.categories[key]) return;
+      state.categories[key].items = [];
+      renderSetup();
+    });
+
+    els.closeEditorBtn.addEventListener("click", () => {
+      state.editingCategoryKey = null;
+      setClipboardStatus("");
+      renderSetup();
+    });
+
+    els.factoryResetBtn.addEventListener("click", () => {
+      if (!confirm("¿Seguro que quieres borrar todos los datos guardados y restaurar las categorías originales?")) {
+        return;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state.players = ["Ana", "Bruno", "Carla", "Diego"];
+      state.categories = cloneDefaultCategories();
+      state.selectedCategories = new Set(["lugares"]);
+      state.editingCategoryKey = null;
+      state.usedWordKeys.clear();
+      state.impostors = 1;
+      state.impostorHint = true;
+      state.randomStarter = true;
+      state.mysteryMode = "mixed";
+      setSetupError("");
+      setDeckNotice("Datos restaurados a los valores iniciales.");
+      renderSetup();
+      els.jsonIoArea.value = JSON.stringify(buildExportPayload(), null, 2);
+    });
+
+    els.startGameBtn.addEventListener("click", startRound);
+
+    els.exportJsonBtn.addEventListener("click", () => {
+      els.jsonIoArea.value = JSON.stringify(buildExportPayload(), null, 2);
+      setJsonStatus("JSON generado en el cuadro de texto.", "ok");
+    });
+
+    els.downloadJsonBtn.addEventListener("click", () => {
+      const payload = buildExportPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "juego-impostor.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setJsonStatus("Archivo juego-impostor.json descargado.", "ok");
+    });
+
+    els.importTextBtn.addEventListener("click", () => {
+      const raw = els.jsonIoArea.value.trim();
+      if (!raw) {
+        setJsonStatus("Pega un JSON en el cuadro antes de importar.", "error");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        applyImportedData(parsed);
+      } catch (err) {
+        setJsonStatus(err.message || "Error al leer el JSON.", "error");
+      }
+    });
+
+    els.importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || "");
+          els.jsonIoArea.value = text;
+          const parsed = JSON.parse(text);
+          applyImportedData(parsed);
+        } catch (err) {
+          setJsonStatus(err.message || "El archivo no contiene un JSON válido.", "error");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    els.toggleSecretBtn.addEventListener("click", toggleSecret);
+
+    els.nextPlayerBtn.addEventListener("click", () => {
+      if (!state.round || !state.round.viewedCurrent) return;
+      state.round.currentIndex += 1;
+      renderRoundTurn();
+    });
+
+    els.newRoundBtn.addEventListener("click", startRound);
+
+    els.backToSetupBtn.addEventListener("click", () => {
+      state.round = null;
+      els.gameSection.classList.add("hidden");
+      els.setupSection.classList.remove("hidden");
+      renderSetup();
+    });
+
+    els.abortGameBtn.addEventListener("click", () => {
+      state.round = null;
+      els.gameSection.classList.add("hidden");
+      els.setupSection.classList.remove("hidden");
+      renderSetup();
+    });
+
+    // Inicialización cargando desde localStorage
+    loadStateFromStorage();
+    renderSetup(true);
+    els.jsonIoArea.value = JSON.stringify(buildExportPayload(), null, 2);
+  </script>
+</body>
+</html>
